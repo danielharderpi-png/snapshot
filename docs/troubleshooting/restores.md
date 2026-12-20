@@ -151,6 +151,23 @@ the same notification again. It must accept repeated notifications safely.
 The agent preserves success if a status write sent before the deadline lands
 as the deadline passes.
 
+## A Restore from an Imported Snapshot Logs Another `content_uid`
+
+For a snapshot that a `SharedSnapshot` imported, the node agent logs the UID
+from the artifact handle as `content_uid`. The handle has the form
+`artifacts/<uid>/containers/<container>`. This UID belongs to the content in
+the cluster that took the snapshot. It is not the UID of the
+`PodSnapshotContent` in this cluster. The agent also compares the manifest of
+the snapshot with this UID.
+
+To find the log lines of such a restore, read the handle of the content:
+
+```bash
+kubectl get podsnapshotcontent <name> -o jsonpath='{.status.storage.artifacts[0].artifactHandle}'
+```
+
+See [Share Snapshots Between Clusters](../operate/share-snapshots.md).
+
 ## Restore Fails at a Step
 
 ### resolving checkpoint artifact
