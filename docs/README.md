@@ -26,6 +26,7 @@ This page lists every page in the Snapshot documentation, grouped by section.
 
 - [Using Snapshot](using-snapshot/README.md) - The checkpoint and restore flow, with a recipe for each inference framework.
 - [Prepare a vLLM Workload](using-snapshot/supported-frameworks/vllm.md) - Make a vLLM workload snapshot-ready.
+- [Prepare a vLLM Workload with ModelExpress](using-snapshot/supported-frameworks/vllm-modelexpress.md) - Make a vLLM workload snapshot-ready without its weights in the snapshot.
 - [Prepare an SGLang Workload](using-snapshot/supported-frameworks/sglang.md) - Make an SGLang workload snapshot-ready.
 - [Prepare a TensorRT-LLM Workload](using-snapshot/supported-frameworks/tensorrt-llm.md) - Make a TensorRT-LLM workload snapshot-ready.
 - [Prepare a Triton Inference Server Workload](using-snapshot/supported-frameworks/triton.md) - Make a Triton Inference Server workload snapshot-ready from its stock image.
@@ -35,6 +36,7 @@ This page lists every page in the Snapshot documentation, grouped by section.
 
 ## Operate
 
+- [Deploy Model Revisions With Argo CD](operate/argocd.md) - Checkpoint each revision once and restore its replicas.
 - [Configure Storage](operate/configure-storage.md) - The shared snapshot volume and how to configure it.
 - [Tune Storage](operate/tune-storage/README.md) - Storage option tuning and examples.
 - [Share Snapshots Between Clusters](operate/share-snapshots.md) - Restore a snapshot in a cluster that did not take it, with a `SharedSnapshot`.
