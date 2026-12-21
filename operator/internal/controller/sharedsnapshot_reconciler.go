@@ -40,6 +40,10 @@ const (
 	// creates. A hash of the store ID and the artifact handles follows it.
 	importedContentNamePrefix = "podsnapshotcontent-import-"
 
+	// defaultArtifactCheckTimeout bounds the check of the artifact handles of
+	// one SharedSnapshot in the store.
+	defaultArtifactCheckTimeout = 30 * time.Second
+
 	// ReasonSnapshotReady is on a SharedSnapshot whose content is Ready.
 	ReasonSnapshotReady = "SnapshotReady"
 	// ReasonContentNotReady means that the content exists and is not Ready.
@@ -103,6 +107,9 @@ type SharedSnapshotReconciler struct {
 	APIReader client.Reader
 	// Artifacts checks whether a store holds the artifact at a handle.
 	Artifacts artifactChecker
+	// ArtifactCheckTimeout bounds the artifact check of one SharedSnapshot.
+	// Zero means defaultArtifactCheckTimeout.
+	ArtifactCheckTimeout time.Duration
 
 	// DefaultStoreName is the store of an import that names none.
 	DefaultStoreName string
@@ -506,12 +513,25 @@ func contentNotReady(content *snapshotv1alpha1.PodSnapshotContent) *sharedSnapsh
 	return &sharedSnapshotPending{reason: ReasonContentNotReady, message: message}
 }
 
+func (r *SharedSnapshotReconciler) artifactCheckTimeout() time.Duration {
+	if r.ArtifactCheckTimeout > 0 {
+		return r.ArtifactCheckTimeout
+	}
+	return defaultArtifactCheckTimeout
+}
+
 // artifactsPending says why the artifact at an artifact handle was not
 // found in the store, or nil when the store holds each one.
+//
+// The check has a timeout. The S3 client has none of its own, and this
+// controller has one worker, so a store that does not answer would stop the
+// work on every SharedSnapshot.
 func (r *SharedSnapshotReconciler) artifactsPending(
 	ctx context.Context, shared *snapshotv1alpha1.SharedSnapshot, store *snapshotv1alpha1.SnapshotStore,
 	content *snapshotv1alpha1.PodSnapshotContent,
 ) *sharedSnapshotPending {
+	ctx, cancel := context.WithTimeout(ctx, r.artifactCheckTimeout())
+	defer cancel()
 	// The content records the same handles as the SharedSnapshot.
 	for _, artifact := range shared.Spec.Source.Storage.Artifacts {
 		found, err := r.Artifacts.ArtifactExists(ctx, store, artifact.ArtifactHandle)
